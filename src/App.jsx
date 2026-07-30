@@ -191,6 +191,196 @@ function NavBar({ onCTA }) {
   )
 }
 
+// ── Sélecteur téléphone ───────────────────────────────────────────────────────
+const COUNTRIES = [
+  { flag: '🇳🇪', name: 'Niger',          dial: '+227', digits: 8,  fmt: [2,2,2,2] },
+  { flag: '🇲🇱', name: 'Mali',           dial: '+223', digits: 8,  fmt: [2,2,2,2] },
+  { flag: '🇸🇳', name: 'Sénégal',        dial: '+221', digits: 9,  fmt: [2,3,2,2] },
+  { flag: '🇧🇫', name: 'Burkina Faso',   dial: '+226', digits: 8,  fmt: [2,2,2,2] },
+  { flag: '🇨🇮', name: "Côte d'Ivoire", dial: '+225', digits: 10, fmt: [2,2,2,2,2] },
+  { flag: '🇧🇯', name: 'Bénin',          dial: '+229', digits: 8,  fmt: [2,2,2,2] },
+  { flag: '🇹🇬', name: 'Togo',           dial: '+228', digits: 8,  fmt: [2,2,2,2] },
+  { flag: '🇬🇳', name: 'Guinée',         dial: '+224', digits: 9,  fmt: [3,3,3] },
+  { flag: '🇫🇷', name: 'France',         dial: '+33',  digits: 9,  fmt: [1,2,2,2,2] },
+]
+
+function fmtPhone(digits, fmt) {
+  let out = '', pos = 0
+  for (let i = 0; i < fmt.length; i++) {
+    const chunk = digits.slice(pos, pos + fmt[i])
+    if (!chunk) break
+    if (i > 0) out += ' '
+    out += chunk
+    pos += fmt[i]
+  }
+  return out
+}
+
+function PhoneInput({ onChange }) {
+  const [open, setOpen]       = useState(false)
+  const [country, setCountry] = useState(COUNTRIES[0])
+  const [raw, setRaw]         = useState('')
+  const wrapRef               = useRef(null)
+
+  useEffect(() => {
+    const handler = e => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
+
+  const handleDigits = e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, country.digits)
+    setRaw(digits)
+    onChange(digits ? `${country.dial} ${fmtPhone(digits, country.fmt)}` : '')
+  }
+
+  const selectCountry = c => {
+    setCountry(c); setOpen(false); setRaw('')
+    onChange('')
+  }
+
+  const formatted = fmtPhone(raw, country.fmt)
+  const complete  = raw.length === country.digits
+  const placeholder = country.fmt.map(n => 'X'.repeat(n)).join(' ')
+
+  return (
+    <div className="phone-wrap" ref={wrapRef}>
+      <div className={`phone-field${complete ? ' phone-field--ok' : ''}`}>
+        <button type="button" className="phone-dial-btn" onClick={() => setOpen(o => !o)} data-cursor>
+          <span>{country.flag}</span>
+          <span className="phone-dial-code">{country.dial}</span>
+          <ChevronDown size={12} className={`phone-chevron${open ? ' phone-chevron--open' : ''}`} />
+        </button>
+        <div className="phone-sep" />
+        <input
+          className="phone-digits"
+          type="tel"
+          inputMode="numeric"
+          placeholder={placeholder}
+          value={formatted}
+          onChange={handleDigits}
+          required
+        />
+        <AnimatePresence>
+          {complete && (
+            <motion.span className="phone-ok"
+              initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 20 }}>
+              <Check size={14} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div className="phone-dropdown"
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: 0.15 }}>
+            {COUNTRIES.map(c => (
+              <button key={c.dial} type="button"
+                className={`phone-option${c.dial === country.dial ? ' phone-option--active' : ''}`}
+                onClick={() => selectCountry(c)}>
+                <span className="phone-opt-flag">{c.flag}</span>
+                <span className="phone-opt-name">{c.name}</span>
+                <span className="phone-opt-dial">{c.dial}</span>
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// ── Formulaire d'inscription ──────────────────────────────────────────────────
+function InscriptionForm() {
+  const [prenom, setPrenom]   = useState('')
+  const [nom,    setNom]      = useState('')
+  const [tel,    setTel]      = useState('')
+  const [status, setStatus]   = useState('idle')
+  const [numero, setNumero]   = useState(null)
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+    if (!prenom.trim() || !nom.trim() || !tel.trim()) return
+    setStatus('loading')
+    try {
+      const res  = await fetch(import.meta.env.VITE_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ prenom: prenom.trim(), nom: nom.trim(), tel: tel.trim() }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setNumero(data.numero)
+        setStatus('success')
+      } else {
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  if (status === 'success') {
+    return (
+      <motion.div className="form-success"
+        initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}>
+        <motion.div className="form-success-icon"
+          animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 0.5 }}>
+          ✅
+        </motion.div>
+        <div className="form-success-title">Inscription enregistrée !</div>
+        <div className="form-success-sub">
+          Vous êtes le <strong>#{numero}</strong> inscrit.<br />
+          Nous vous contacterons sur le numéro fourni pour la suite.
+        </div>
+      </motion.div>
+    )
+  }
+
+  return (
+    <form className="inscription-form" onSubmit={handleSubmit}>
+      <div className="form-row">
+        <div className="form-field">
+          <label className="form-label">Prénom</label>
+          <input className="form-input" type="text" placeholder="Votre prénom"
+            value={prenom} onChange={e => setPrenom(e.target.value)} required />
+        </div>
+        <div className="form-field">
+          <label className="form-label">Nom</label>
+          <input className="form-input" type="text" placeholder="Votre nom"
+            value={nom} onChange={e => setNom(e.target.value)} required />
+        </div>
+      </div>
+      <div className="form-field">
+        <label className="form-label">Numéro de téléphone</label>
+        <PhoneInput onChange={setTel} />
+      </div>
+      {status === 'error' && (
+        <div className="form-error">Une erreur est survenue. Réessayez.</div>
+      )}
+      <motion.button type="submit" className="btn-primary"
+        style={{ width: '100%', justifyContent: 'center', fontSize: 16, marginTop: 4 }}
+        whileHover={{ scale: 1.03 }}
+        disabled={status === 'loading'}
+        data-cursor>
+        {status === 'loading'
+          ? 'Envoi en cours…'
+          : <>Réserver ma place gratuitement <ArrowRight size={16} /></>
+        }
+      </motion.button>
+      <p className="form-note">
+        Aucun paiement maintenant — nous vous contacterons pour confirmer votre place et organiser le règlement de la 1ère tranche (18 000 FCFA).
+      </p>
+    </form>
+  )
+}
+
 function FaqItem({ q, a }) {
   const [open, setOpen] = useState(false)
   return (
@@ -693,57 +883,63 @@ export default function App() {
             <div className="badge"><Zap size={12} /> Offre de lancement</div>
             <h2>Un investissement,<br /><span className="grad-text">une carrière entière</span></h2>
           </motion.div>
-          <motion.div className="pricing-card"
-            initial={{ opacity: 0, y: 40, rotateX: 16, scale: 0.94 }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-            style={{ transformPerspective: 900 }}>
-            <div className="pricing-glow" />
-            <div className="pricing-tag">🔥 Promotion — encore 15 jours · après : 150 000 FCFA</div>
 
-            <div className="pricing-price"><span>FCFA</span> 55 000</div>
-            <div className="pricing-orig">Payable en 3 tranches égales · sans frais</div>
+          <motion.div className="pricing-layout"
+            initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}>
 
-            {/* Tranches */}
-            <div className="pricing-tranches">
-              {[
-                { label: "À l'inscription",    amount: '18 000', note: 'Pour confirmer votre place' },
-                { label: 'Mois 1 — Semaine 3', amount: '18 000', note: 'En cours de formation' },
-                { label: 'Mois 2 — Semaine 5', amount: '19 000', note: 'Dernière tranche' },
-              ].map((t, i) => (
-                <motion.div key={i} className={`pricing-tranche${t.active ? ' pricing-tranche--active' : ''}`}
-                  initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.1 }}>
-                  <div className="pricing-tranche-left">
-                    <div className="pricing-tranche-num">0{i + 1}</div>
-                    <div>
-                      <div className="pricing-tranche-label">{t.label}</div>
-                      <div className="pricing-tranche-note">{t.note}</div>
+            {/* ── Colonne gauche : prix + tranches ── */}
+            <div className="pricing-left">
+              <div className="pricing-glow" />
+              <div className="pricing-tag">🔥 Promotion — encore 15 jours · après : 150 000 FCFA</div>
+              <div className="pricing-price"><span>FCFA</span> 55 000</div>
+              <div className="pricing-orig">Payable en 3 tranches · sans frais</div>
+              <div className="pricing-tranches">
+                {[
+                  { label: "À l'inscription",    amount: '18 000', note: 'Réserver votre place' },
+                  { label: 'Mois 1 — Semaine 3', amount: '18 000', note: 'En cours de formation' },
+                  { label: 'Mois 2 — Semaine 5', amount: '19 000', note: 'Dernière tranche' },
+                ].map((t, i) => (
+                  <motion.div key={i} className="pricing-tranche"
+                    initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.1 }}>
+                    <div className="pricing-tranche-left">
+                      <div className="pricing-tranche-num">0{i + 1}</div>
+                      <div>
+                        <div className="pricing-tranche-label">{t.label}</div>
+                        <div className="pricing-tranche-note">{t.note}</div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="pricing-tranche-amount">{t.amount} <span>FCFA</span></div>
-                </motion.div>
-              ))}
+                    <div className="pricing-tranche-amount">{t.amount} <span>FCFA</span></div>
+                  </motion.div>
+                ))}
+              </div>
             </div>
 
-            <ul className="pricing-features">
-              {['2 mois de formation hybride — présentiel & en ligne','8 phases de progression structurée','Projets réels à livrer à chaque phase','Module business : clients, devis, contrats','MongoDB & stack moderne en production','Attestation de formation délivrée','Accès à vie aux ressources & mises à jour','Communauté privée + support WhatsApp','Sessions Q&A hebdomadaires en direct'].map((f, i) => (
-                <motion.li key={i} initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.05 }}>
-                  <Check size={16} color="#00d4ff" style={{ flexShrink: 0, marginTop: 2 }} />{f}
-                </motion.li>
-              ))}
-            </ul>
-            <motion.button className="btn-primary" onClick={scrollToTarif}
-              style={{ width: '100%', justifyContent: 'center', fontSize: 17 }}
-              whileHover={{ scale: 1.04, boxShadow: '0 0 60px rgba(0,212,255,0.5)' }} data-cursor>
-              Réserver ma place — 5 000 FCFA <ArrowRight size={18} />
-            </motion.button>
-            <p className="pricing-guarantee">
-              <ShieldCheck size={15} color="#00d4ff" />
-              Paiement sécurisé · Attestation de formation incluse
-            </p>
+            {/* ── Colonne droite : features + form ── */}
+            <div className="pricing-right">
+              <div className="pricing-chips">
+                {[
+                  { icon: <Check size={13}/>, label: '2 mois hybride — présentiel & en ligne' },
+                  { icon: <Check size={13}/>, label: '8 phases structurées' },
+                  { icon: <Check size={13}/>, label: 'Projets réels à chaque phase' },
+                  { icon: <Check size={13}/>, label: 'MongoDB & stack moderne' },
+                  { icon: <Check size={13}/>, label: 'Module business (clients, devis)' },
+                  { icon: <Check size={13}/>, label: 'Attestation de formation délivrée' },
+                  { icon: <Check size={13}/>, label: 'Accès à vie aux ressources' },
+                  { icon: <Check size={13}/>, label: 'Support WhatsApp + Q&A live' },
+                ].map((c, i) => (
+                  <motion.div key={i} className="pricing-chip"
+                    initial={{ opacity: 0, scale: 0.88 }} whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }} transition={{ delay: 0.05 + i * 0.05 }}>
+                    <span className="pricing-chip-icon">{c.icon}</span>{c.label}
+                  </motion.div>
+                ))}
+              </div>
+              <div className="pricing-form-sep"><span>Réservez votre place</span></div>
+              <InscriptionForm />
+            </div>
+
           </motion.div>
         </div>
       </section>
