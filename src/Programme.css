@@ -1,0 +1,496 @@
+/* ══════════════════════════════════════════════
+   Axionaa Academy — Page Programme
+   ══════════════════════════════════════════════ */
+
+.prog-page {
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Curseur personnalisé ── */
+.custom-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a4bff, #00d4ff);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  box-shadow: 0 0 20px rgba(0,212,255,0.6);
+}
+
+/* ── Nav overrides ── */
+.prog-back {
+  display: flex; align-items: center; gap: 7px;
+  background: none; border: 1px solid rgba(200,212,232,0.12);
+  color: var(--muted); font-size: 14px; font-weight: 600;
+  font-family: var(--font); border-radius: 50px;
+  padding: 8px 16px; cursor: none; transition: all 0.2s;
+}
+.prog-back:hover { color: #fff; border-color: rgba(200,212,232,0.3); }
+
+.nav-cta-link {
+  padding: 10px 22px;
+  background: var(--grad);
+  color: #fff; border-radius: 50px;
+  font-size: 14px; font-weight: 700;
+  text-decoration: none; transition: all 0.25s;
+  box-shadow: 0 0 24px rgba(0,212,255,0.2);
+  cursor: none;
+}
+.nav-cta-link:hover { transform: translateY(-1px); }
+
+/* ── Hero programme ── */
+.prog-hero {
+  position: relative;
+  padding: 100px 28px 72px;
+  overflow: hidden;
+}
+
+/* Orbes */
+.orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); }
+.orb-1 { width: 500px; height: 500px; background: rgba(26,75,255,0.12); top: -100px; left: -150px; }
+.orb-2 { width: 400px; height: 400px; background: rgba(0,212,255,0.08); bottom: -80px; right: -100px; }
+
+/* Particules */
+.particles-field {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
+}
+.particle {
+  position: absolute; border-radius: 50%;
+  background: linear-gradient(135deg, #1a4bff, #00d4ff);
+}
+
+/* Grid perspective */
+.persp-grid-wrap {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  perspective: 400px;
+}
+.persp-grid {
+  position: absolute; left: -20%; right: -20%; height: 200%;
+  bottom: -40%;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  transform: rotateX(55deg);
+  transform-origin: center center;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 60%);
+}
+
+/* Hero grid static */
+.hero-grid {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.prog-hero-cols {
+  position: relative; z-index: 2;
+  max-width: 1140px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.prog-hero-left {
+  display: flex; flex-direction: column;
+  gap: 24px; padding-top: 16px;
+}
+
+/* Titre flip 3D */
+.prog-h1-line {
+  font-size: clamp(44px, 5.5vw, 74px);
+  font-weight: 900; color: #fff;
+  line-height: 1.0; letter-spacing: -3px;
+  margin: 0; display: block;
+}
+.prog-h1-line.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.prog-sub {
+  font-size: 16px; color: var(--muted);
+  line-height: 1.75; margin: 0;
+}
+
+/* Droite */
+.prog-hero-right {
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+/* Stats */
+.prog-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 16px; overflow: hidden;
+}
+.prog-stat {
+  background: rgba(13,18,38,0.95);
+  padding: 20px 16px; text-align: center;
+  cursor: none; transition: background 0.2s;
+}
+.prog-stat-val {
+  font-size: 30px; font-weight: 900; line-height: 1;
+  background: var(--grad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 4px;
+}
+.prog-stat-label {
+  font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px;
+}
+.prog-stat-sub {
+  font-size: 11px; color: var(--muted);
+}
+
+/* Chips grille */
+.prog-chips-grid {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.prog-chip {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  background: rgba(13,18,38,0.8);
+  border: 1px solid;
+  border-radius: 12px;
+  cursor: none;
+}
+.prog-chip-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.prog-chip-num {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.prog-chip-tag {
+  font-size: 13px; font-weight: 600; color: rgba(200,212,232,0.8);
+}
+
+/* ── Roadmap ── */
+.prog-roadmap {
+  padding: 40px 0 100px;
+}
+.prog-roadmap-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+}
+
+/* Spine avec lumière animée */
+.roadmap-spine {
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom,
+    transparent,
+    rgba(0,212,255,0.15) 5%,
+    rgba(0,212,255,0.15) 95%,
+    transparent
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: hidden;
+}
+.roadmap-spine-light {
+  position: absolute; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(0,212,255,0.7) 40%,
+    rgba(26,75,255,0.5) 60%,
+    transparent 100%
+  );
+  filter: blur(2px);
+}
+
+/* ── Ligne de phase ── */
+.phase-row {
+  position: relative;
+  display: flex;
+  margin-bottom: 56px;
+}
+.phase-row--right { justify-content: flex-end; padding-left: 50%; }
+.phase-row--left  { justify-content: flex-start; padding-right: 50%; }
+
+/* Dot central */
+.phase-row::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 32px;
+  transform: translateX(-50%);
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--navy2, #0d1226);
+  border: 2px solid rgba(0,212,255,0.5);
+  z-index: 3;
+  box-shadow: 0 0 16px rgba(0,212,255,0.5);
+}
+
+/* ── Phase node ── */
+.phase-node {
+  position: relative;
+  width: calc(100% - 32px);
+  cursor: none;
+}
+.phase-row--right .phase-node { margin-left: 32px; }
+.phase-row--left  .phase-node { margin-right: 32px; }
+
+.phase-num {
+  position: absolute;
+  top: 28px;
+  font-size: 11px; font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 4px 8px; border-radius: 8px; border: 1px solid;
+  z-index: 4; white-space: nowrap;
+}
+.phase-row--right .phase-num { right: calc(100% + 44px); }
+.phase-row--left  .phase-num { left: calc(100% + 44px); }
+
+/* ── Card ── */
+.phase-card {
+  position: relative;
+  background: rgba(13,18,38,0.9);
+  border: 1px solid rgba(0,212,255,0.12);
+  border-radius: 20px;
+  padding: 28px 28px 24px;
+  overflow: hidden;
+  cursor: none;
+}
+
+.phase-card-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
+}
+
+.phase-card-top {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.phase-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: none;
+}
+.phase-tag {
+  padding: 4px 12px; border-radius: 50px; border: 1px solid;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+}
+.phase-duration {
+  font-size: 11px; color: var(--muted); margin-left: auto;
+}
+
+.phase-title {
+  font-size: 18px; font-weight: 800; color: #fff;
+  letter-spacing: -0.4px; margin: 0 0 8px;
+}
+.phase-summary {
+  font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0 0 16px;
+}
+
+.phase-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px;
+  background: none; border: 1px solid; border-radius: 50px;
+  font-size: 12px; font-weight: 600; font-family: var(--font);
+  cursor: none; transition: all 0.2s; margin-bottom: 16px;
+}
+
+.phase-outcome {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-size: 12px; color: rgba(200,212,232,0.6);
+}
+.phase-outcome-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+}
+
+/* Connecteur entre phases */
+.phase-connector {
+  position: absolute;
+  left: 50%; top: -56px;
+  width: 2px; height: 56px;
+  background: linear-gradient(to bottom, rgba(0,212,255,0.4), rgba(26,75,255,0.3));
+  transform: translateX(-50%);
+  transform-origin: top;
+  border-radius: 1px;
+}
+
+/* Flèche SVG serpentin */
+.phase-arrow {
+  position: absolute;
+  bottom: -44px;
+  z-index: 2;
+}
+.phase-arrow--right { right: -8px; }
+.phase-arrow--left  { left: -8px; }
+
+/* ── Fin du parcours ── */
+.roadmap-end {
+  position: relative;
+  text-align: center;
+  padding: 56px 32px;
+  background: rgba(13,18,38,0.9);
+  border: 1px solid rgba(0,212,255,0.25);
+  border-radius: 24px;
+  margin-top: 48px;
+  overflow: hidden;
+}
+.roadmap-end-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, rgba(0,212,255,0.15) 0%, transparent 60%);
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.roadmap-end-icon { font-size: 52px; margin-bottom: 16px; display: block; }
+.roadmap-end-title {
+  font-size: 28px; font-weight: 900; color: #fff;
+  letter-spacing: -1px; margin-bottom: 8px;
+}
+.roadmap-end-sub { font-size: 15px; color: var(--muted); }
+
+/* ── Modale ── */
+.pm-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(8,12,26,0.88);
+  backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.pm-card {
+  position: relative;
+  background: #0d1226;
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 24px;
+  padding: 40px 40px 36px;
+  max-width: 580px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 0 100px rgba(0,212,255,0.12), 0 40px 80px rgba(0,0,0,0.5);
+}
+.pm-card::-webkit-scrollbar { width: 4px; }
+.pm-card::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.25); border-radius: 2px; }
+
+.pm-close {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(255,255,255,0.06); border: none; border-radius: 8px;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: none; color: var(--muted); transition: all 0.2s;
+}
+.pm-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+.pm-top {
+  display: flex; gap: 18px; align-items: flex-start; margin-bottom: 20px;
+}
+.pm-icon-wrap {
+  width: 60px; height: 60px; flex-shrink: 0;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.pm-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px; opacity: 0.85; }
+.pm-title { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; margin: 0 0 6px; }
+.pm-duration { font-size: 12px; color: var(--muted); }
+.pm-summary { font-size: 14px; color: var(--text); line-height: 1.7; margin-bottom: 24px; }
+.pm-section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+}
+.pm-list {
+  list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;
+}
+.pm-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px; color: rgba(200,212,232,0.8); line-height: 1.5;
+}
+.pm-bullet {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+}
+.pm-outcome {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 18px; border: 1px solid; border-radius: 12px;
+  font-size: 14px; font-weight: 600; color: #fff; line-height: 1.5;
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .prog-page { cursor: auto; }
+  .custom-cursor { display: none; }
+
+  /* Hero 1 colonne */
+  .prog-hero { padding: 88px 18px 48px; }
+  .prog-hero-cols { grid-template-columns: 1fr; gap: 36px; }
+  .prog-h1-line { font-size: clamp(36px, 9vw, 52px); letter-spacing: -2px; }
+  .prog-sub { font-size: 14px; }
+
+  /* Stats compactes */
+  .prog-stats { border-radius: 12px; }
+  .prog-stat { padding: 14px 10px; }
+  .prog-stat-val { font-size: 24px; }
+  .prog-stat-label { font-size: 12px; }
+  .prog-stat-sub { font-size: 10px; }
+
+  /* Chips 2 colonnes */
+  .prog-chips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prog-chip { padding: 10px 12px; }
+  .prog-chip-tag { font-size: 12px; }
+
+  /* Roadmap */
+  .prog-roadmap { padding: 32px 0 72px; }
+  .prog-roadmap-inner { padding: 0 16px; }
+  .roadmap-spine { display: none; }
+  .phase-row { padding: 0 !important; justify-content: stretch !important; margin-bottom: 20px; }
+  .phase-row::before { display: none; }
+  .phase-connector { display: none; }
+  .phase-node { width: 100%; margin: 0 !important; }
+  .phase-num { position: static; margin-bottom: 8px; display: inline-flex; }
+  .phase-row--right .phase-num { right: auto; }
+  .phase-row--left  .phase-num { left: auto; }
+  .phase-card { padding: 20px 18px; border-radius: 16px; }
+  .phase-card-top { gap: 8px; margin-bottom: 10px; }
+  .phase-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .phase-title { font-size: 16px; }
+  .phase-summary { font-size: 13px; }
+  .phase-arrow { display: none; }
+
+  /* Fin */
+  .roadmap-end { padding: 36px 20px; margin-top: 24px; }
+  .roadmap-end-title { font-size: 22px; }
+  .roadmap-end-icon { font-size: 40px; }
+
+  /* Modale */
+  .pm-overlay { padding: 12px; align-items: flex-end; }
+  .pm-card {
+    padding: 28px 18px 32px;
+    border-radius: 20px 20px 0 0;
+    max-height: 88vh;
+  }
+  .pm-top { flex-direction: column; gap: 12px; }
+  .pm-icon-wrap { width: 48px; height: 48px; }
+  .pm-title { font-size: 18px; }
+  .pm-summary { font-size: 13px; }
+  .pm-list li { font-size: 13px; }
+}
+
+@media (max-width: 480px) {
+  .prog-chips-grid { grid-template-columns: 1fr; }
+  .prog-h1-line { font-size: 32px; letter-spacing: -1.5px; }
+  .prog-stats { grid-template-columns: 1fr 1fr 1fr; }
+}
