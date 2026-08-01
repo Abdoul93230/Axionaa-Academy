@@ -9,6 +9,29 @@ import {
 } from 'lucide-react'
 import './App.css'
 
+// ── Inscription ouverte jusqu'à cette date (modifier pour prolonger/rouvrir) ──
+const INSCRIPTION_DEADLINE = new Date('2026-08-14T23:59:59')
+
+function useCountdown() {
+  const calc = () => {
+    const diff = INSCRIPTION_DEADLINE - Date.now()
+    if (diff <= 0) return { expired: true, days: 0, hours: 0, minutes: 0, seconds: 0 }
+    return {
+      expired: false,
+      days:    Math.floor(diff / 86400000),
+      hours:   Math.floor((diff % 86400000) / 3600000),
+      minutes: Math.floor((diff % 3600000)  / 60000),
+      seconds: Math.floor((diff % 60000)    / 1000),
+    }
+  }
+  const [time, setTime] = useState(calc)
+  useEffect(() => {
+    const id = setInterval(() => setTime(calc()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return time
+}
+
 // ── Curseur ───────────────────────────────────────────────────────────────────
 function CustomCursor() {
   const cursorX = useMotionValue(-100)
@@ -182,7 +205,7 @@ function NavBar({ onCTA }) {
               </li>
             </ul>
             <button className="mobile-menu-cta btn-primary" onClick={() => { onCTA(); close() }}>
-              S'inscrire — 18 000 FCFA <ArrowRight size={16} />
+              S'inscrire — 25 000 FCFA <ArrowRight size={16} />
             </button>
           </motion.div>
         )}
@@ -375,9 +398,116 @@ function InscriptionForm() {
         }
       </motion.button>
       <p className="form-note">
-        Aucun paiement maintenant — nous vous contacterons pour confirmer votre place et organiser le règlement de la 1ère tranche (18 000 FCFA).
+        Aucun paiement en ligne — nous vous contacterons pour confirmer votre place. Le règlement de 25 000 FCFA se fait sur place à ADU avant le début de la formation.
       </p>
     </form>
+  )
+}
+
+// ── Bloc tarif (compte à rebours + form ou message fermé) ────────────────────
+function PricingBlock() {
+  const { expired, days, hours, minutes, seconds } = useCountdown()
+  const pad = n => String(n).padStart(2, '0')
+
+  return (
+    <motion.div className="pricing-layout"
+      initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}>
+
+      {/* ── Colonne gauche : prix + tranches ── */}
+      <div className="pricing-left">
+        <div className="pricing-glow" />
+
+        {/* Tag : compte à rebours ou fermé */}
+        {expired ? (
+          <div className="pricing-tag pricing-tag--closed">🔒 Inscriptions fermées</div>
+        ) : (
+          <div className="pricing-tag pricing-tag--countdown">
+            <span className="countdown-label">🔥 Offre de lancement — après : <s>150 000</s> FCFA</span>
+            <span className="countdown">
+              {days > 0 && <span className="cd-unit"><strong>{days}</strong><em>j</em></span>}
+              <span className="cd-unit"><strong>{pad(hours)}</strong><em>h</em></span>
+              <span className="cd-unit"><strong>{pad(minutes)}</strong><em>m</em></span>
+              <span className="cd-unit"><strong>{pad(seconds)}</strong><em>s</em></span>
+            </span>
+          </div>
+        )}
+
+        <div className="pricing-venue">
+          <img src="/ADU.png" alt="ADU" className="pricing-venue-logo" />
+          <span>Formation dispensée à <strong>ADU</strong></span>
+        </div>
+        <div className="pricing-price"><span>FCFA</span> 55 000</div>
+        <div className="pricing-orig">Payable en 2 temps · sans frais</div>
+        <div className="pricing-tranches">
+          {[
+            { label: "Avant la formation",       amount: '25 000', note: 'Pour confirmer votre place — à ADU' },
+            { label: 'Après votre 1er résultat', amount: '30 000', note: 'Payez quand vous avez livré' },
+          ].map((t, i) => (
+            <motion.div key={i} className="pricing-tranche"
+              initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.1 }}>
+              <div className="pricing-tranche-left">
+                <div className="pricing-tranche-num">0{i + 1}</div>
+                <div>
+                  <div className="pricing-tranche-label">{t.label}</div>
+                  <div className="pricing-tranche-note">{t.note}</div>
+                </div>
+              </div>
+              <div className="pricing-tranche-amount">{t.amount} <span>FCFA</span></div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Colonne droite : features + form ou message fermé ── */}
+      <div className="pricing-right">
+        <div className="pricing-chips">
+          {[
+            { icon: <Check size={13}/>, label: '1 mois intensif — présentiel à ADU' },
+            { icon: <Check size={13}/>, label: '4 semaines structurées' },
+            { icon: <Check size={13}/>, label: 'Projets réels à chaque phase' },
+            { icon: <Check size={13}/>, label: 'MongoDB & stack moderne' },
+            { icon: <Check size={13}/>, label: 'Module business (clients, devis)' },
+            { icon: <Check size={13}/>, label: 'Attestation de formation délivrée' },
+            { icon: <Check size={13}/>, label: 'Accès à vie aux ressources' },
+            { icon: <Check size={13}/>, label: 'Support WhatsApp + Q&A live' },
+          ].map((c, i) => (
+            <motion.div key={i} className="pricing-chip"
+              initial={{ opacity: 0, scale: 0.88 }} whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }} transition={{ delay: 0.05 + i * 0.05 }}>
+              <span className="pricing-chip-icon">{c.icon}</span>{c.label}
+            </motion.div>
+          ))}
+        </div>
+
+        {expired ? (
+          <motion.div className="pricing-closed"
+            initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}>
+            <div className="pricing-closed-icon">🔒</div>
+            <div className="pricing-closed-title">Les inscriptions sont fermées</div>
+            <div className="pricing-closed-sub">
+              La prochaine session n'est pas encore annoncée.<br />
+              Suivez-nous sur Facebook pour être informé en premier.
+            </div>
+            <motion.a
+              href="https://www.facebook.com/profile.php?id=61592287036792"
+              target="_blank" rel="noopener noreferrer"
+              className="btn-primary" style={{ marginTop: 16, display: 'inline-flex', gap: 8 }}
+              whileHover={{ scale: 1.04 }} data-cursor>
+              Suivre sur Facebook <ArrowRight size={16} />
+            </motion.a>
+          </motion.div>
+        ) : (
+          <>
+            <div className="pricing-form-sep"><span>Réservez votre place</span></div>
+            <InscriptionForm />
+          </>
+        )}
+      </div>
+
+    </motion.div>
   )
 }
 
@@ -410,14 +540,14 @@ const PILLARS = [
 ]
 
 const WEEKS = [
-  { num: '1–2', mois: 'Mois 1', tag: 'Fondations',  tagColor: '#1a4bff', title: 'Construire des bases solides', desc: "Structure, logique, méthode — apprendre à penser comme un développeur professionnel dès le départ.", topics: ['Structure web', 'Mise en page', 'Logique JS', 'Interactions', 'Versionning'] },
-  { num: '3–4', mois: 'Mois 1', tag: 'Interfaces',  tagColor: '#00d4ff', title: 'Créer des interfaces modernes et réactives', desc: "Composants, état, navigation — construire des apps web dynamiques et professionnelles.", topics: ['Composants UI', 'État & logique', 'Navigation', 'Style avancé', 'Animations'] },
-  { num: '5–6', mois: 'Mois 2', tag: 'Fullstack',   tagColor: '#1a4bff', title: 'Connecter front et back, gérer les données', desc: "API, authentification, MongoDB — transformer une interface en vraie application prête à livrer.", topics: ['API REST', 'Auth & sessions', 'MongoDB', 'Stockage cloud', 'Temps réel'] },
-  { num: '7–8', mois: 'Mois 2', tag: 'Déploiement & Business', tagColor: '#00d4ff', title: 'Mettre en ligne, livrer, décrocher des clients', desc: "Héberger un projet réel, le sécuriser, constituer son portfolio et trouver ses premiers clients payants.", topics: ['Hébergement cloud', 'Domaine & SSL', 'Automatisation', 'Portfolio pro', 'Prospection'] },
+  { num: '1', mois: 'Sem. 1', tag: 'Fondations',  tagColor: '#1a4bff', title: 'Construire des bases solides', desc: "Structure, logique, méthode — apprendre à penser comme un développeur professionnel dès le départ.", topics: ['Structure web', 'Mise en page', 'Logique JS', 'Interactions', 'Versionning'] },
+  { num: '2', mois: 'Sem. 2', tag: 'Interfaces',  tagColor: '#00d4ff', title: 'Créer des interfaces modernes et réactives', desc: "Composants, état, navigation — construire des apps web dynamiques et professionnelles.", topics: ['Composants UI', 'État & logique', 'Navigation', 'Style avancé', 'Animations'] },
+  { num: '3', mois: 'Sem. 3', tag: 'Fullstack',   tagColor: '#1a4bff', title: 'Connecter front et back, gérer les données', desc: "API, authentification, MongoDB — transformer une interface en vraie application prête à livrer.", topics: ['API REST', 'Auth & sessions', 'MongoDB', 'Stockage cloud', 'Temps réel'] },
+  { num: '4', mois: 'Sem. 4', tag: 'Déploiement & Business', tagColor: '#00d4ff', title: 'Mettre en ligne, livrer, décrocher des clients', desc: "Héberger un projet réel, le sécuriser, constituer son portfolio et trouver ses premiers clients payants.", topics: ['Hébergement cloud', 'Domaine & SSL', 'Automatisation', 'Portfolio pro', 'Prospection'] },
 ]
 
 const TESTIMONIALS = [
-  { stars: 5, text: '"En 2 mois j\'ai construit mon portfolio, décroché mon premier client et facturé 150 000 FCFA. La méthode business est ce qui manquait à toutes les formations que j\'avais suivies."', name: 'Moussa K.', role: 'Freelance — Niamey', color: '#1a4bff' },
+  { stars: 5, text: '"En 1 mois j\'ai construit mon portfolio, décroché mon premier client et facturé 150 000 FCFA. La méthode business est ce qui manquait à toutes les formations que j\'avais suivies."', name: 'Moussa K.', role: 'Freelance — Niamey', color: '#1a4bff' },
   { stars: 5, text: '"La partie déploiement m\'a débloqué. Je savais coder mais je n\'avais jamais mis un site en ligne pour un vrai client. Maintenant je livre des projets complets avec domaine et tout."', name: 'Aminata D.', role: 'Dev Frontend — Dakar', color: '#00d4ff' },
   { stars: 5, text: '"Ce qui m\'a le plus surpris c\'est la partie business. On apprend à écrire un devis, à négocier, à signer un contrat. Aucune autre formation ne fait ça."', name: 'Ibrahim T.', role: 'Freelance — Bamako', color: '#1a4bff' },
 ]
@@ -425,9 +555,9 @@ const TESTIMONIALS = [
 const FAQS = [
   { q: 'Faut-il avoir des bases en programmation ?', a: "Non. La formation démarre depuis zéro. Si vous avez un ordinateur fonctionnel et la motivation d'apprendre, c'est suffisant pour commencer." },
   { q: 'Quel matériel est nécessaire ?', a: "Un ordinateur en bon état de fonctionnement est indispensable — Windows, Mac ou Linux. Sans ordinateur personnel, il ne sera pas possible de suivre la formation dans de bonnes conditions." },
-  { q: 'La formation est-elle en présentiel ou en ligne ?', a: "Les deux. Axionaa Academy propose un format hybride : des sessions en présentiel pour les exercices pratiques et le suivi individuel, complétées par des ressources en ligne accessibles à tout moment." },
-  { q: 'Combien de temps faut-il consacrer par jour ?', a: 'Comptez entre 3 et 4 heures par jour pour suivre le programme sur 2 mois. Le rythme est conçu pour rester intense sans être épuisant.' },
-  { q: 'Est-ce que je trouve vraiment des clients en 2 mois ?', a: 'La formation vous donne toutes les clés : profil LinkedIn, portfolio, scripts de prospection, pitch et closing. Le résultat dépend de votre engagement.' },
+  { q: 'La formation est-elle en présentiel ou en ligne ?', a: "Les deux. Axionaa Academy propose un format hybride : des sessions en présentiel à ADU (Agence pour le Développement Urbain) pour les exercices pratiques et le suivi individuel, complétées par des ressources en ligne accessibles à tout moment." },
+  { q: 'Combien de temps faut-il consacrer par jour ?', a: 'Comptez entre 3 et 4 heures par jour pour suivre le programme sur 1 mois intensif. Le rythme est conçu pour rester dense sans être épuisant.' },
+  { q: 'Est-ce que je trouve vraiment des clients en 1 mois ?', a: 'La formation vous donne toutes les clés : profil LinkedIn, portfolio, scripts de prospection, pitch et closing. Le résultat dépend de votre engagement.' },
   { q: 'Y a-t-il un suivi après la formation ?', a: 'Oui. Vous rejoignez une communauté privée avec sessions Q&A hebdomadaires et support WhatsApp pour continuer à progresser après la formation.' },
 ]
 
@@ -461,7 +591,7 @@ export default function App() {
                 { text: 'De zéro à', delay: 0.08 },
                 { text: 'Freelance', delay: 0.2, grad: true },
                 { text: 'Opérationnel', delay: 0.32, grad: true },
-                { text: 'en 2 mois.', delay: 0.44 },
+                { text: 'en 1 mois.', delay: 0.44 },
               ].map((line, i) => (
                 <motion.div key={i}
                   className={`hero-h1-line${line.grad ? ' grad-text' : ''}`}
@@ -478,7 +608,7 @@ export default function App() {
             <motion.p className="hero-sub"
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.52 }}>
-              La seule formation <strong>hybride</strong> (présentiel + en ligne) qui combine <strong>compétences techniques</strong> et <strong>méthode business</strong> pour créer, déployer et vendre des projets web — et décrocher vos premiers clients.
+              La seule formation <strong>hybride</strong> (présentiel à ADU + en ligne) qui combine <strong>compétences techniques</strong> et <strong>méthode business</strong> pour créer, déployer et vendre des projets web — et décrocher vos premiers clients.
             </motion.p>
 
             <motion.div className="hero-actions"
@@ -557,7 +687,7 @@ export default function App() {
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
               <TrendingUp size={14} color="#00d4ff" />
-              <span>Premier client en 2 mois</span>
+              <span>Premier client en 1 mois</span>
             </motion.div>
           </motion.div>
         </div>
@@ -749,7 +879,7 @@ export default function App() {
             initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.6 }}>
             <div className="badge"><Award size={12} /> Avant / Après</div>
-            <h2>Ce qui change<br /><span className="grad-text">en 2 mois</span></h2>
+            <h2>Ce qui change<br /><span className="grad-text">en 1 mois</span></h2>
           </motion.div>
           <motion.div className="transform-grid"
             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
@@ -773,7 +903,7 @@ export default function App() {
             </div>
             <div className="transform-side">
               <div className="transform-side-label" style={{ color: '#00d4ff' }}>Après</div>
-              {['Méthode claire et parcours structuré',"Capable de construire n'importe quel projet",'Premier client dans les 2 mois','App en ligne avec domaine et SSL','Pitch et closing maîtrisés'].map((a, i) => (
+              {['Méthode claire et parcours structuré',"Capable de construire n'importe quel projet",'Premier client dans le 1er mois','App en ligne avec domaine et SSL','Pitch et closing maîtrisés'].map((a, i) => (
                 <motion.div key={i} className="transform-item transform-item--after"
                   initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
@@ -884,63 +1014,7 @@ export default function App() {
             <h2>Un investissement,<br /><span className="grad-text">une carrière entière</span></h2>
           </motion.div>
 
-          <motion.div className="pricing-layout"
-            initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}>
-
-            {/* ── Colonne gauche : prix + tranches ── */}
-            <div className="pricing-left">
-              <div className="pricing-glow" />
-              <div className="pricing-tag">🔥 Promotion — encore 15 jours · après : 150 000 FCFA</div>
-              <div className="pricing-price"><span>FCFA</span> 55 000</div>
-              <div className="pricing-orig">Payable en 3 tranches · sans frais</div>
-              <div className="pricing-tranches">
-                {[
-                  { label: "À l'inscription",    amount: '18 000', note: 'Réserver votre place' },
-                  { label: 'Mois 1 — Semaine 3', amount: '18 000', note: 'En cours de formation' },
-                  { label: 'Mois 2 — Semaine 5', amount: '19 000', note: 'Dernière tranche' },
-                ].map((t, i) => (
-                  <motion.div key={i} className="pricing-tranche"
-                    initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.1 }}>
-                    <div className="pricing-tranche-left">
-                      <div className="pricing-tranche-num">0{i + 1}</div>
-                      <div>
-                        <div className="pricing-tranche-label">{t.label}</div>
-                        <div className="pricing-tranche-note">{t.note}</div>
-                      </div>
-                    </div>
-                    <div className="pricing-tranche-amount">{t.amount} <span>FCFA</span></div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* ── Colonne droite : features + form ── */}
-            <div className="pricing-right">
-              <div className="pricing-chips">
-                {[
-                  { icon: <Check size={13}/>, label: '2 mois hybride — présentiel & en ligne' },
-                  { icon: <Check size={13}/>, label: '8 phases structurées' },
-                  { icon: <Check size={13}/>, label: 'Projets réels à chaque phase' },
-                  { icon: <Check size={13}/>, label: 'MongoDB & stack moderne' },
-                  { icon: <Check size={13}/>, label: 'Module business (clients, devis)' },
-                  { icon: <Check size={13}/>, label: 'Attestation de formation délivrée' },
-                  { icon: <Check size={13}/>, label: 'Accès à vie aux ressources' },
-                  { icon: <Check size={13}/>, label: 'Support WhatsApp + Q&A live' },
-                ].map((c, i) => (
-                  <motion.div key={i} className="pricing-chip"
-                    initial={{ opacity: 0, scale: 0.88 }} whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }} transition={{ delay: 0.05 + i * 0.05 }}>
-                    <span className="pricing-chip-icon">{c.icon}</span>{c.label}
-                  </motion.div>
-                ))}
-              </div>
-              <div className="pricing-form-sep"><span>Réservez votre place</span></div>
-              <InscriptionForm />
-            </div>
-
-          </motion.div>
+          <PricingBlock />
         </div>
       </section>
 
@@ -968,7 +1042,7 @@ export default function App() {
             viewport={{ once: true }} transition={{ duration: 0.8 }} style={{ transformPerspective: 800 }}>
             <div className="badge" style={{ marginBottom: 16 }}><Rocket size={12} /> Dernières places disponibles</div>
             <h2>Votre carrière dans le<br /><span className="grad-text">numérique commence ici.</span></h2>
-            <p>Rejoignez Axionaa Academy et transformez vos ambitions en résultats concrets en 2 mois — en présentiel et en ligne.</p>
+            <p>Rejoignez Axionaa Academy et transformez vos ambitions en résultats concrets en 1 mois — en présentiel à ADU et en ligne.</p>
             <motion.button className="btn-primary" onClick={scrollToTarif}
               whileHover={{ scale: 1.06, boxShadow: '0 0 80px rgba(0,212,255,0.55)' }}
               animate={{ boxShadow: ['0 0 40px rgba(0,212,255,0.25)', '0 0 60px rgba(0,212,255,0.45)', '0 0 40px rgba(0,212,255,0.25)'] }}
@@ -984,18 +1058,26 @@ export default function App() {
         <div className="container footer-inner">
           <div className="footer-logo"><AxionaaLogo /></div>
           <span className="footer-copy">© 2025 · Learn. Build. Lead.</span>
-          <div className="footer-socials">
-            <motion.a
-              href="https://www.facebook.com/profile.php?id=61592287036792"
-              target="_blank" rel="noopener noreferrer"
-              className="footer-social-link"
-              whileHover={{ scale: 1.1, borderColor: 'rgba(26,75,255,0.6)' }}
-              data-cursor
-            >
-              {/* Facebook icon */}
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-              </svg>
+          <div className="footer-partner">
+            <span className="footer-partner-label">En partenariat avec</span>
+            <img src="/ADU.png" alt="ADU" className="footer-partner-logo" />
+          </div>
+          <div className="footer-contacts">
+            <motion.a href="mailto:axionaa.academy@gmail.com" className="footer-contact-link"
+              whileHover={{ scale: 1.04 }} data-cursor>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              axionaa.academy@gmail.com
+            </motion.a>
+            <motion.a href="tel:+22793676939" className="footer-contact-link"
+              whileHover={{ scale: 1.04 }} data-cursor>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +227 93 67 69 39
+            </motion.a>
+            <motion.a href="https://www.facebook.com/profile.php?id=61592287036792"
+              target="_blank" rel="noopener noreferrer" className="footer-contact-link"
+              whileHover={{ scale: 1.04 }} data-cursor>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              Facebook
             </motion.a>
           </div>
         </div>
